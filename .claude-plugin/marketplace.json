@@ -30,6 +30,13 @@
       "category": "productivity"
     },
     {
+      "name": "quick-peek-open",
+      "source": "./plugins/quick-peek-open",
+      "description": "Quick Peek with buttons on its preview: hover a path in Claude's replies to open it in VS Code or show it in Finder.",
+      "version": "0.1.0",
+      "category": "productivity"
+    },
+    {
       "name": "context-meter",
       "source": "./plugins/context-meter",
       "description": "The session's context window fill right above the prompt: gray, then yellow when it is time to /compact, red when a new session is better.",
