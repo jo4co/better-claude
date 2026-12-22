@@ -1,7 +1,7 @@
 {
   "name": "user-tools",
-  "version": "0.1.3",
-  "description": "A User Tools panel: pick the model and the effort with a click, switch the narrator, Remote Control and Prompt Upgrade. Its name, models and efforts are yours to change in /config.",
+  "version": "0.2.0",
+  "description": "A User Tools panel: pick the model and the effort with a click, switch the narrator and Remote Control. Its name, models and efforts are yours to change in /config.",
   "author": {
     "name": "jo4co",
     "url": "https://github.com/jo4co"
@@ -24,20 +24,14 @@
     "models": {
       "type": "string",
       "title": "Models",
-      "description": "The model buttons, comma separated, each Label=model (an alias such as opus or a full id).",
-      "default": "Haiku 5.5=claude-haiku-5-5, Sonnet 5.5=claude-sonnet-5-5, Opus 5.5=claude-opus-5-5, Fable 5.1=claude-fable-5-1"
+      "description": "The model buttons, comma separated, each Label=model. An alias (opus) always runs its latest version; a full id stays on that one.",
+      "default": "Haiku=haiku, Sonnet=sonnet, Opus=opus, Fable=fable"
     },
     "efforts": {
       "type": "string",
       "title": "Efforts",
       "description": "The effort buttons, comma separated, each Label=level or just the level (low, medium, high, xhigh, max).",
       "default": "Low=low, Medium=medium, High=high, XHigh=xhigh, Max=max"
-    },
-    "upgradeModel": {
-      "type": "string",
-      "title": "Prompt Upgrade model",
-      "description": "The model that asks the questions and rewrites the prompt: an alias (sonnet, haiku) or a full id.",
-      "default": "sonnet"
     }
   }
 }
