@@ -12,7 +12,7 @@
       "name": "narrator",
       "source": "./plugins/narrator",
       "description": "Click ⏸︎ narrator off in the footer, or /narrator, and after each turn Claude tells you out loud what it did, in your language, with the best free voice your system has.",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "category": "productivity"
     },
     {
@@ -26,7 +26,7 @@
       "name": "quick-peek",
       "source": "./plugins/quick-peek",
       "description": "The paths in Claude's replies become links: hover one to preview it by the pointer, click it to show it in Finder (or your system's file manager).",
-      "version": "0.2.0",
+      "version": "0.2.4",
       "category": "productivity"
     },
     {
@@ -40,7 +40,7 @@
       "name": "context-meter",
       "source": "./plugins/context-meter",
       "description": "The session's context window fill right above the prompt: gray, then yellow when it is time to /compact, red when a new session is better.",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "category": "productivity"
     }
   ]
