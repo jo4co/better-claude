@@ -301,15 +301,14 @@ function run () {
   panel.orderFrontRegardless
   say('shown')
   // A pointer that leaves the terminal says nothing to it: the window also ends when another app
-  // comes to the front, or the pointer goes off both the path and the window, with what lies
-  // between them, the way from one to the other.
+  // comes to the front, or the pointer goes rows away from both the path and the window.
+  // Sideways it does not count: the path may be long, and the mod knows when it is left.
   const app = $.NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier
   const end = Date.now() + (Number(read('QUICK_PEEK_LIFE')) || 60) * 1000
   const within = (spot, box) => spot.x >= box.x && spot.x < box.x + box.width && spot.y >= box.y && spot.y < box.y + box.height
   const slack = 30
-  const reach = { x: Math.min(x, mouse.x) - slack, y: Math.min(y, mouse.y) - slack }
-  reach.width = Math.max(x + outer.width, mouse.x) + slack - reach.x
-  reach.height = Math.max(y + outer.height, mouse.y) + slack - reach.y
+  const low = Math.min(y, mouse.y) - slack
+  const high = Math.max(y + outer.height, mouse.y) + slack
   const whole = { x, y, width: outer.width, height: outer.height }
   // Never finishLaunching: it makes this program the active app, and the terminal loses the focus.
   const application = $.NSApplication.sharedApplication
@@ -339,7 +338,7 @@ function run () {
       }
       pressed = undefined
     } else if (type !== 0) application.sendEvent(event)
-    if (!within(spot, reach) || $.NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier !== app) return
+    if (spot.y < low || spot.y >= high || $.NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier !== app) return
     if (Date.now() - said >= 100) {
       said = Date.now()
       say(within(spot, whole) ? 'in' : '.')
