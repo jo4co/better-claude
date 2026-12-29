@@ -1,7 +1,7 @@
 {
   "name": "quick-peek-open",
-  "version": "0.1.0",
-  "description": "Quick Peek, with buttons on the preview: hover a path in Claude's replies to open it in VS Code or show its folder in Finder.",
+  "version": "0.2.0",
+  "description": "Quick Peek, with buttons on the preview: hover a path in Claude's replies to open it in VS Code, show its folder in Finder or copy the picture.",
   "author": {
     "name": "Miguel Ángel Durán (midudev)",
     "url": "https://github.com/midudev"

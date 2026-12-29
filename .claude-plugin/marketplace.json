@@ -32,8 +32,8 @@
     {
       "name": "quick-peek-open",
       "source": "./plugins/quick-peek-open",
-      "description": "Quick Peek with buttons on its preview: hover a path in Claude's replies to open it in VS Code or show it in Finder.",
-      "version": "0.1.0",
+      "description": "Quick Peek with buttons on its preview: hover a path in Claude's replies to open it in VS Code, show it in Finder or copy the picture.",
+      "version": "0.2.0",
       "category": "productivity"
     },
     {

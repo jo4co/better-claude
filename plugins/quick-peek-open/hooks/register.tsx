@@ -345,10 +345,18 @@ async function reveal ($: Engine, path: string, isOpening: boolean) {
   if (shown?.exitCode !== 0) await run(['xdg-open', path.slice(0, path.lastIndexOf('/')) || '/'])
 }
 
-/** The window's buttons for what is at `path`. */
+// The pictures the window copies: the formats macOS reads as a bitmap (an SVG is none).
+const PICTURE = /\.(png|jpe?g|gif|webp|heic|heif|tiff?|bmp)$/i
+
+/**
+ * The window's buttons for what is at `path`. A picture has one that copies it: a screenshot Claude
+ * took is most often wanted in a chat, a ticket or a prompt, and without it that takes opening the
+ * file in another app just to copy it there.
+ */
 const buttonsOf = (path: string, stat: FsStat | null) => [
   { id: 'code', label: 'VS Code' },
   ...(stat?.kind === 'file' ? [{ id: 'folder', label: 'Carpeta' }] : []),
+  ...(stat?.kind === 'file' && PICTURE.test(path) ? [{ id: 'copy', label: 'Copiar', done: 'Copiado', failed: 'Falló' }] : []),
 ]
 
 /**
@@ -366,7 +374,8 @@ async function openInCode ($: Engine, path: string, line: number | undefined) {
  * Shows `path` in a window by the pointer till `closeWindow`; a file of code or text, its lines
  * around `line`. The program says `.` ten times a second, or `in` with the pointer on the window,
  * so the loop wakes to see it was closed, or that the pointer left both, and leaving the loop ends
- * the program. A button pressed in it opens `path`. One that ends without having shown a window, on a path
+ * the program. A button pressed in it opens `path`, or copies it, which
+ * the program does itself. One that ends without having shown a window, on a path
  * that is there, says the system shows none: from then on the terminal shows the cards.
  */
 async function openWindow ($: Engine, path: string, line: number | undefined) {

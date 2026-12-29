@@ -2,10 +2,12 @@
 // macOS's, run by `osascript` with what it needs in the environment (QUICK_PEEK_FILE, the path;
 // QUICK_PEEK_LIFE, how many seconds at most it stays; QUICK_PEEK_HINT, the line that says what a
 // click does; QUICK_PEEK_CODE, for a file of code or text, the lines it shows as JSON, an
-// `Excerpt` without its source; QUICK_PEEK_BUTTONS, the buttons under it as JSON, `{ id, label }`).
+// `Excerpt` without its source; QUICK_PEEK_BUTTONS, the buttons under it as JSON, `{ id, label }`,
+// the one that copies the picture with the labels it takes then, `done` and `failed`).
 // It writes `shown` once the window is up, or a line starting `error`, then every tenth of a second
 // `in` with the pointer on the window, else a `.`, so the one reading it is woken to end it, and it
-// ends when nobody reads. A button pressed writes `clicked <id>`, and the program ends. The window never takes the focus: the terminal keeps it.
+// ends when nobody reads. A button pressed writes `clicked <id>`, and the program ends;
+// `copy` it does itself, and stays to say so on the button. The window never takes the focus: the terminal keeps it.
 
 /**
  * The ticks the pointer has been off the path and off the window, after what the program said in
@@ -173,6 +175,24 @@ function run () {
   const hint = read('QUICK_PEEK_HINT')
   if (hint) rows.push(label(hint, $.NSFont.systemFontOfSize(10), $.NSColor.tertiaryLabelColor, 1))
   const buttons = read('QUICK_PEEK_BUTTONS') ? JSON.parse(read('QUICK_PEEK_BUTTONS')) : []
+  // Puts the picture on the pasteboard at its full size, not the thumbnail, as PNG, which every app
+  // pastes: a PNG's own bytes, any other format drawn again, turned the way its EXIF says.
+  const copy = () => {
+    let png = $.NSData.dataWithContentsOfFile(path)
+    if (png.isNil() || png.length < 4) return false
+    const isPng = ObjC.unwrap(png.subdataWithRange($.NSMakeRange(0, 4)).base64EncodedStringWithOptions(0)) === 'iVBORw=='
+    if (!isPng) {
+      const whole = $.NSImage.alloc.initWithData(png)
+      if (whole.isNil()) return false
+      const bitmap = $.NSBitmapImageRep.imageRepWithData(whole.TIFFRepresentation)
+      if (bitmap.isNil()) return false
+      png = bitmap.representationUsingTypeProperties(4, $({}))
+      if (png.isNil()) return false
+    }
+    const board = $.NSPasteboard.generalPasteboard
+    board.clearContents
+    return !!board.setDataForType(png, 'public.png')
+  }
   const buttonHeight = 26
   const bar = buttons.length > 0 ? buttonHeight + 10 : 0
 
@@ -209,13 +229,19 @@ function run () {
   // a box the loop below hits by hand: an NSButton needs a target, and JXA gives it none here.
   const IDLE = $.NSColor.colorWithWhiteAlpha(1, 0.12)
   const HOT = $.NSColor.colorWithWhiteAlpha(1, 0.28)
-  // Each as wide as its label, in a row from the left.
+  // Each as wide as the widest label it takes, in a row from the left.
   let left = pad
   const hits = buttons.map(button => {
     const text = $.NSTextField.labelWithString($(button.label))
     text.font = $.NSFont.systemFontOfSize(12)
     text.textColor = $.NSColor.labelColor
     const fit = text.sizeThatFits($.NSMakeSize(10000, 100))
+    for (const other of [button.done, button.failed]) {
+      if (!other) continue
+      text.stringValue = other
+      fit.width = Math.max(fit.width, text.sizeThatFits($.NSMakeSize(10000, 100)).width)
+    }
+    text.stringValue = button.label
     // The label is placed, not aligned: the number of a centred text is another on Apple silicon.
     const labelWidth = Math.ceil(fit.width)
     const buttonWidth = labelWidth + 20
@@ -230,7 +256,7 @@ function run () {
     text.frame = $.NSMakeRect(10, Math.floor((buttonHeight - tall) / 2), labelWidth, tall)
     box.addSubview(text)
     backdrop.addSubview(box)
-    const hit = { id: button.id, box, x: x + left, y: y + pad, width: buttonWidth, height: buttonHeight }
+    const hit = { ...button, box, text, x: x + left, y: y + pad, width: buttonWidth, height: buttonHeight }
     left += buttonWidth + 8
     return hit
   })
@@ -300,7 +326,11 @@ function run () {
     const type = event.isNil() ? 0 : Number(event.type)
     if (type === 1) pressed = hit
     else if (type === 2) {
-      if (hit && hit === pressed) {
+      if (hit && hit === pressed && hit.id === 'copy') {
+        const isCopied = copy()
+        hit.text.stringValue = isCopied ? hit.done : hit.failed
+        say(isCopied ? 'copied' : 'not copied')
+      } else if (hit && hit === pressed) {
         say('clicked ' + hit.id)
         return
       }

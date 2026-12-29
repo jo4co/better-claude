@@ -10,6 +10,7 @@ import { idleAfter } from './window'
 
 const VIDEO = '/Users/ana/videos/borrador.mp4'
 const FOLDER = '/Users/ana/videos'
+const SHOT = '/Users/ana/videos/captura.PNG'
 const README = '/project/app/README.md'
 const SOURCE = '/project/app/src/app.ts'
 const CODE = ['import { run } from \'./run\'', '', '// Starts it', 'export async function start (port: number) {', '  const server = await run(port)', '  return server', '}', ''].join('\n')
@@ -22,7 +23,7 @@ const SCREEN = { columns: 60, rows: 40, isFullscreen: true }
 function world (on: On, { system = 'Darwin', env = {}, cwd = '/project/app' }: { system?: string; env?: Record<string, string>; cwd?: string } = {}) {
   const clock = mock.clock(on, { now: 0 })
   mock.env(on, { HOME: '/Users/ana', ...env })
-  const there: Record<string, 'file' | 'dir'> = { [VIDEO]: 'file', [FOLDER]: 'dir', [README]: 'file', [SOURCE]: 'file' }
+  const there: Record<string, 'file' | 'dir'> = { [VIDEO]: 'file', [FOLDER]: 'dir', [SHOT]: 'file', [README]: 'file', [SOURCE]: 'file' }
   const runs: string[][] = []
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: cwd }))
@@ -222,6 +223,23 @@ test('a file has the VS Code and folder buttons; a folder, VS Code\'s alone', as
   await ui.pointer({ type: 'enter', x: 0, y: 0, in: 'path:1:0' })
   await w.clock.advance(100)
   expect(JSON.parse(w.windows[1]!.env.QUICK_PEEK_BUTTONS!).map((button: { id: string }) => button.id)).toEqual(['code'])
+})
+
+test('a picture has a button that copies it; the window does it, and stays', async ($, on) => {
+  const w = world(on)
+  await startSession($)
+  const ui = await reply($, `Captura: ${SHOT}`)
+  await ui.pointer({ type: 'enter', x: 0, y: 0, in: 'path:0:0' })
+  await w.clock.advance(100)
+  expect(JSON.parse(w.windows[0]!.env.QUICK_PEEK_BUTTONS!)).toEqual([
+    { id: 'code', label: 'VS Code' },
+    { id: 'folder', label: 'Carpeta' },
+    { id: 'copy', label: 'Copiar', done: 'Copiado', failed: 'Falló' },
+  ])
+  w.windows[0]!.says.push('copied\nin\n')
+  await w.clock.advance(100)
+  expect(w.windows[0]!.isEnded).toBe(false)
+  expect(w.runs.filter(argv => argv[0] === 'open')).toEqual([])
 })
 
 test('the VS Code button goes by its URL, to the line the path names, its name escaped', async ($, on) => {
